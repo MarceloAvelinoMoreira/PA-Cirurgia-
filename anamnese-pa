@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Anamnese PA – Cirurgia Geral</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:wght@300;400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Serif 4',Georgia,serif;background:#f0ece4;color:#1a1612}
+:root{--ink:#1a1612;--paper:#f0ece4;--red:#c0392b;--blue:#1a4a7a;--bl:#d6e4f0;--green:#1a6b3c;--orange:#b84a00;--mono:'IBM Plex Mono',monospace;--sh:0 2px 8px rgba(0,0,0,.12)}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;min-width:220px;background:var(--ink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;z-index:10}
+.sb-head{padding:24px 20px 16px;border-bottom:1px solid #333}
+.sb-title{color:#fff;font-size:13px;font-weight:600;font-family:var(--mono);margin-bottom:4px}
+.sb-sub{font-family:var(--mono);font-size:10px;color:#888;letter-spacing:.1em;text-transform:uppercase}
+.sb-save{margin:10px 20px 0;font-family:var(--mono);font-size:10px;color:#4caf50}
+.nav{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;border-left:3px solid transparent;font-size:13px;color:#aaa;font-family:var(--mono);transition:all .15s}
+.nav:hover{background:#2a2a2a;color:#ddd}
+.nav.on{background:#1e2d3d;color:#7bb3d8;border-left-color:#7bb3d8}
+.main{flex:1;padding:32px 40px;max-width:960px}
+.sec{display:none}.sec.show{display:block}
+.sec-title{font-family:var(--mono);font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.15em;margin-bottom:20px;padding-bottom:8px;border-bottom:2px solid var(--red)}
+.card{background:#fff;border-radius:4px;padding:24px;margin-bottom:20px;box-shadow:var(--sh);border:1px solid #ddd8d0}
+.ctitle{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#888;margin-bottom:14px}
+.f{margin-bottom:14px}.f:last-child{margin-bottom:0}
+.f label{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#888;margin-bottom:5px}
+.f input,.f textarea,.f select{width:100%;border:1px solid #ddd;background:var(--paper);padding:9px 12px;font-family:'Source Serif 4',serif;font-size:14px;border-radius:3px;outline:none;color:var(--ink);transition:border-color .15s}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--blue);background:#fff}
+.f textarea{resize:vertical;min-height:72px;line-height:1.6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+/* vitals */
+.vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;background:#fff8f6;border:1px solid #f5c6c0;border-radius:4px;padding:20px}
+.vit{text-align:center}
+.vit label{display:block;font-family:var(--mono);font-size:9px;color:var(--red);letter-spacing:.1em;margin-bottom:6px;text-transform:uppercase}
+.vit input{text-align:center;border:none;border-bottom:2px solid #ddd;background:transparent;padding:4px;font-size:18px;font-family:var(--mono);font-weight:600;color:var(--ink);width:100%;outline:none}
+.vit input:focus{border-bottom-color:var(--red)}
+/* abcde */
+.abcde{display:flex;flex-direction:column;gap:12px}
+.abrow{display:grid;grid-template-columns:52px 1fr;border-radius:4px;overflow:hidden;border:1px solid #ddd}
+.abletter{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:22px;font-weight:700;min-height:52px}
+.abcnt{padding:10px 14px;background:#fff}
+.abcnt label{display:block;font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px;color:#888}
+.abcnt input,.abcnt textarea,.abcnt select{width:100%;border:none;background:transparent;outline:none;font-family:'Source Serif 4',serif;font-size:13px;color:var(--ink);border-bottom:1px solid #eee;padding:2px 0;line-height:1.5}
+.abcnt textarea{resize:none}
+.abcnt input:focus,.abcnt select:focus,.abcnt textarea:focus{border-bottom-color:var(--blue)}
+.ca{background:#b71c1c;color:#fff}.cb{background:#1565c0;color:#fff}.cc{background:#1b5e20;color:#fff}.cd{background:#e65100;color:#fff}.ce{background:#4a148c;color:#fff}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-family:var(--mono);font-size:11px;padding:5px 12px;border-radius:2px;border:1px solid #ccc;cursor:pointer;background:var(--paper);color:#555;transition:all .15s;user-select:none}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+.chip.og{background:var(--green);color:#fff;border-color:var(--green)}
+.chip.oo{background:var(--orange);color:#fff;border-color:var(--orange)}
+/* motivo groups */
+.mgrp{margin-bottom:16px}
+.mgrp-label{font-family:var(--mono);font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--bl)}
+/* fast */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcell{border:1px solid #ddd;border-radius:3px;overflow:hidden}
+.fhead{background:var(--blue);color:#fff;font-family:var(--mono);font-size:10px;padding:6px 12px}
+.fbody{padding:10px 12px;background:#fff}
+.fbody select{width:100%;border:none;font-family:'Source Serif 4',serif;font-size:13px;background:transparent;outline:none;color:var(--ink);border-bottom:1px solid #eee;padding:2px 0}
+/* hd */
+.hdlist{display:flex;flex-direction:column;gap:8px}
+.hditem{display:flex;gap:8px;align-items:center}
+.hditem input{flex:1;border:1px solid #ddd;padding:8px 12px;border-radius:3px;font-family:'Source Serif 4',serif;font-size:13px;background:var(--paper);outline:none;color:var(--ink)}
+.hditem input:focus{border-color:var(--blue);background:#fff}
+.badge{font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:2px;cursor:pointer;border:1px solid;white-space:nowrap}
+.badge.mp{background:#c0392b;color:#fff;border-color:#c0392b}
+.badge.md{background:#e8e2d9;color:#555;border-color:#ccc}
+/* conduta chips */
+.cgrp-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.cgrp-title::after{content:"";flex:1;height:1px;background:var(--bl)}
+.copts{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{font-family:var(--mono);font-size:11px;padding:6px 14px;border-radius:3px;border:1px solid #d0cdc8;cursor:pointer;background:#fafaf8;color:#555;transition:all .15s;user-select:none;display:flex;align-items:center;gap:6px}
+.cchip:hover{border-color:var(--blue);color:var(--blue);background:var(--bl)}
+.cchip.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* parecer ai */
+.pk-box{background:#fffde7;border:1px solid #f9a825;border-radius:4px;padding:14px 16px;margin-bottom:14px}
+.pk-box label{display:block;font-family:var(--mono);font-size:10px;color:#7d6608;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.pk-box input{border:1px solid #f9a825;background:#fff;padding:8px 12px;border-radius:3px;font-family:var(--mono);font-size:12px;outline:none;color:var(--ink);width:100%}
+.pk-hint{font-family:var(--mono);font-size:9px;color:#a07800;margin-top:5px}
+.gen-btn{font-family:var(--mono);font-size:11px;padding:10px 20px;background:var(--blue);color:#fff;border:none;border-radius:3px;cursor:pointer;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.gen-btn:hover{background:#143d69}
+.gen-btn:disabled{background:#aaa;cursor:not-allowed}
+.pc{background:#fff;border:1px solid #ddd8d0;border-radius:4px;margin-bottom:14px;overflow:hidden;box-shadow:var(--sh)}
+.pc-head{background:var(--blue);color:#fff;padding:10px 16px;font-family:var(--mono);font-size:11px;display:flex;align-items:center;gap:8px}
+.pc-body{padding:16px;font-size:14px;line-height:1.8;color:var(--ink);white-space:pre-wrap;font-family:'Source Serif 4',serif}
+.pc-copy{margin-left:auto;font-family:var(--mono);font-size:9px;padding:3px 10px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:2px;cursor:pointer}
+.pc-copy:hover{background:rgba(255,255,255,.35)}
+.spinner{width:16px;height:16px;border:2px solid #ddd;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{margin-top:12px;padding:14px;background:#fff3f3;border:1px solid #f5c6c0;border-radius:4px;font-family:var(--mono);font-size:11px;color:var(--red);line-height:1.6}
+.pempty{font-family:var(--mono);font-size:11px;color:#aaa;padding:14px;text-align:center;background:#fafaf8;border:1px dashed #ddd;border-radius:4px;margin-top:14px}
+/* preview */
+.prev{background:#1a1612;color:#e8e2d9;border-radius:4px;padding:28px 32px;font-family:'Source Serif 4',serif;font-size:14px;line-height:1.9;white-space:pre-wrap;box-shadow:var(--sh)}
+/* buttons */
+.add-btn{font-family:var(--mono);font-size:11px;padding:6px 14px;border:1px dashed #aaa;background:transparent;cursor:pointer;border-radius:3px;color:#888;margin-top:8px}
+.add-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--bl)}
+.rm-btn{font-size:11px;padding:4px 8px;border:none;background:#fee;color:var(--red);cursor:pointer;border-radius:3px;font-family:var(--mono)}
+.copy-btn{display:block;margin-bottom:16px;font-family:var(--mono);font-size:11px;padding:10px 20px;background:var(--blue);color:#fff;border:none;border-radius:3px;cursor:pointer;letter-spacing:.08em;transition:all .2s}
+.copy-btn.ok{background:var(--green)}
+.rst-btn{display:block;width:100%;margin-top:8px;font-family:var(--mono);font-size:11px;padding:10px 20px;background:transparent;color:#888;border:1px solid #ccc;border-radius:3px;cursor:pointer}
+.rst-btn:hover{border-color:var(--red);color:var(--red)}
+.cfm{margin-top:12px;background:#fff3f3;border:1px solid #f5c6c0;border-radius:4px;padding:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cfm span{font-family:var(--mono);font-size:11px;color:#7a1a1a;flex:1}
+.cfm-y{font-family:var(--mono);font-size:11px;padding:8px 16px;background:var(--red);color:#fff;border:none;border-radius:3px;cursor:pointer}
+.cfm-n{font-family:var(--mono);font-size:11px;padding:8px 16px;background:transparent;color:#888;border:1px solid #ccc;border-radius:3px;cursor:pointer}
+.print-btn{position:fixed;bottom:28px;right:28px;background:var(--red);color:#fff;border:none;padding:14px 24px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;box-shadow:0 4px 16px rgba(192,57,43,.4);z-index:100}
+.mob-btn{display:none;position:fixed;top:16px;left:16px;z-index:200;background:var(--ink);color:#fff;border:none;border-radius:4px;padding:10px 14px;font-family:var(--mono);font-size:13px;cursor:pointer}
+@media(max-width:700px){
+  .mob-btn{display:block}
+  .sidebar{position:fixed;left:-220px;transition:left .25s}
+  .sidebar.open{left:0}
+  .main{padding:20px 16px 80px}
+  .g2,.g3{grid-template-columns:1fr}
+  .vgrid{grid-template-columns:repeat(3,1fr)}
+  .fgrid{grid-template-columns:1fr}
+  .abrow{grid-template-columns:40px 1fr}
+  .abletter{font-size:18px}
+}
+@media print{
+  .sidebar,.print-btn,.mob-btn,.add-btn,.rm-btn,.copy-btn,.rst-btn,.gen-btn,.pc-copy{display:none!important}
+  .app{display:block}.main{padding:16px;max-width:100%}
+  .sec{display:block!important}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .prev{background:#fff;color:#000;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo,useCallback} = React;
+const SK = "anamnese-pa-v3";
+
+const NAVS = [
+  {id:"chegada",  l:"Chegada",       i:"🚨"},
+  {id:"vitais",   l:"Sinais Vitais", i:"💓"},
+  {id:"abcde",    l:"ABCDE",         i:"🔤"},
+  {id:"ant",      l:"Antecedentes",  i:"📋"},
+  {id:"fast",     l:"FAST / Imagem", i:"📡"},
+  {id:"hd",       l:"Hipóteses",     i:"🧠"},
+  {id:"conduta",  l:"Conduta",       i:"✅"},
+  {id:"preview",  l:"Texto final",   i:"📄"},
+];
+
+const COMS = ["DM","HAS","Cardiopatia","DPOC","IRC","Hepatopatia","Obesidade","Neoplasia"];
+
+const MGROUPS = [
+  {id:"trauma",  l:"🚗 Trauma",
+   o:["Acidente moto-carro","Atropelamento","Acidente automobilístico","Queda de altura","Queda da própria altura","Agressão física","FAB","FAF","Outro trauma"]},
+  {id:"inflam",  l:"🔥 Abdome Agudo Inflamatório",
+   o:["Apendicite aguda","Colecistite aguda","Pancreatite aguda","Diverticulite aguda","Abscesso abdominal","Peritonite","Outro inflamatório"]},
+  {id:"obstr",   l:"🔒 Abdome Agudo Obstrutivo",
+   o:["Obstrução intestinal","Volvo","Intussuscepção","Hérnia encarcerada","Hérnia estrangulada","Fecaloma","Outro obstrutivo"]},
+  {id:"perf",    l:"💥 Abdome Agudo Perfurativo",
+   o:["Úlcera péptica perfurada","Perfuração de cólon","Perfuração de intestino delgado","Perfuração por corpo estranho","Outro perfurativo"]},
+  {id:"vasc",    l:"🩸 Abdome Agudo Vascular",
+   o:["Aneurisma de aorta abdominal roto","Isquemia mesentérica","Hemorragia digestiva alta","Hemorragia digestiva baixa","Hemoperitônio","Outro vascular"]},
+  {id:"parede",  l:"🧱 Parede Abdominal",
+   o:["Hérnia inguinal","Hérnia umbilical","Hérnia incisional","Hérnia femoral","Hérnia epigástrica"]},
+  {id:"outros",  l:"📌 Outros Motivos",
+   o:["Retenção urinária","Abscesso de partes moles","Fístula","Ferida cirúrgica","Pós-operatório","Outro"]},
+];
+
+const CGROUPS = [
+  {id:"imagem", l:"🖼️ Exames de Imagem", txt:"Solicito exames de imagem:",
+   s:[{id:"rx_tx",l:"Rx tórax"},{id:"rx_ab",l:"Rx abdome"},{id:"rx_pe",l:"Rx pelve"},{id:"rx_ce",l:"Rx coluna cervical"},{id:"rx_msd",l:"Rx MSD"},{id:"rx_mie",l:"Rx MIE"},{id:"rx_mid",l:"Rx MID"},{id:"rx_mse",l:"Rx MSE"},{id:"tc_cr",l:"TC crânio"},{id:"tc_to",l:"TC tórax"},{id:"tc_ab",l:"TC abdome/pelve"},{id:"tc_co",l:"TC corpo todo"},{id:"usg",l:"USG FAST"},{id:"angio",l:"AngioTC"}]},
+  {id:"acesso", l:"💉 Acesso e Monitorização",
+   s:[{id:"acc_p",l:"Acesso venoso periférico calibroso"},{id:"acc_c",l:"Acesso venoso central"},{id:"svd",l:"SVD"},{id:"sng",l:"SNE/SNG"},{id:"monit",l:"Monitorização contínua"},{id:"oxi",l:"Oximetria de pulso"},{id:"o2",l:"O₂ suplementar"},{id:"iot",l:"IOT / Via aérea definitiva"}]},
+  {id:"lab", l:"🧪 Exames Laboratoriais", txt:"Solicito exames laboratoriais:",
+   s:[{id:"hemo",l:"Hemograma"},{id:"coag",l:"Coagulograma"},{id:"bioquim",l:"Bioquímica completa"},{id:"ami",l:"Amilase/Lipase"},{id:"pcr",l:"PCR"},{id:"lac",l:"Lactato"},{id:"gas",l:"Gasometria arterial"},{id:"tip",l:"Tipagem sanguínea"},{id:"bhcg",l:"Beta-HCG"},{id:"eas",l:"EAS / Urocultura"}]},
+  {id:"analg", l:"💊 Analgesia",
+   s:[{id:"dip",l:"Dipirona IV"},{id:"ceto",l:"Cetoprofeno IV"},{id:"morf",l:"Morfina IV"},{id:"fent",l:"Fentanil IV"},{id:"keta",l:"Ketamina"},{id:"onda",l:"Ondansetrona"}]},
+  {id:"atb", l:"🦠 Antibioticoterapia", txt:"Inicio antibioticoterapia:",
+   s:[{id:"cefaz",l:"Cefazolina"},{id:"ceftri",l:"Ceftriaxona"},{id:"amp_sul",l:"Ampicilina-sulbactam"},{id:"pip",l:"Piperacilina-tazobactam"},{id:"metro",l:"Metronidazol"},{id:"clinda",l:"Clindamicina"},{id:"mero",l:"Meropenem"}]},
+  {id:"parecer", l:"👨‍⚕️ Pareceres e Interconsultas", txt:"Solicito parecer:",
+   s:[{id:"orto",l:"Ortopedia"},{id:"neuro",l:"Neurocirurgia"},{id:"uro",l:"Urologia"},{id:"vasc_c",l:"Cirurgia Vascular"},{id:"torax_c",l:"Cirurgia Torácica"},{id:"ctbmf",l:"CTBMF"},{id:"plas",l:"Cirurgia Plástica"},{id:"uti",l:"UTI / Terapia Intensiva"},{id:"anest",l:"Anestesiologia"},{id:"gin",l:"Ginecologia"}]},
+  {id:"cir", l:"🔪 Indicação Cirúrgica",
+   s:[{id:"lapa",l:"Laparotomia exploradora"},{id:"toraco",l:"Toracotomia"},{id:"limp",l:"Limpeza cirúrgica"},{id:"dren",l:"Drenagem de abscesso"},{id:"drx",l:"Drenagem torácica"},{id:"fasc",l:"Fasciotomia"},{id:"amp",l:"Amputação"}]},
+  {id:"outros_c", l:"📌 Outras Medidas",
+   s:[{id:"jej",l:"Jejum"},{id:"rep",l:"Repouso no leito"},{id:"cur",l:"Curativo"},{id:"ges",l:"Imobilização gessada"},{id:"tala",l:"Tala"},{id:"vol",l:"Reposição volêmica (SF 0,9%)"},{id:"transf",l:"Hemotransfusão"},{id:"int",l:"Internação hospitalar"},{id:"alta",l:"Alta com orientações"}]},
+];
+
+const OUTROS_IDS = ["Outro","Outro trauma","Outro inflamatório","Outro obstrutivo","Outro perfurativo","Outro vascular"];
+
+const EMPTY = {
+  mecanismo:"",mec_outro:"",tempo:"",dinamica:"",queixa:"",aph:"SAMU",
+  pc:false,vom:false,conv:false,amn:false,cef:false,imob:false,
+  pa:"",fc:"",fr:"",tax:"",spo2:"",glasgow:"15",dextro:"",
+  a_s:"Pérvia",a_o:"",b_s:"Eupneico em ar ambiente",b_o:"",
+  c_s:"Hemodinamicamente estável",c_h:"Sem hemorragia externa ativa",c_o:"",
+  d_g:"15",d_p:"Isocóricas e fotorreagentes",d_o:"",e_l:"",e_o:"",
+  coms:[],com_o:"",meds:"",alerg:"",cirprev:"",etil:false,tab:false,drogas:false,
+  fp:"Negativo",fhd:"Negativo",fhe:"Negativo",fdg:"Negativo",ftx:"",rxtx:"",tc:"",
+  hds:[{t:"",p:true}],
+  csel:{},clivre:"",
+};
+
+function load(){
+  try{const r=localStorage.getItem(SK);return r?Object.assign({},EMPTY,JSON.parse(r)):EMPTY;}
+  catch{return EMPTY;}
+}
+
+function buildConduta(sel,livre){
+  const lines=[];
+  CGROUPS.forEach(g=>{
+    const picked=g.s.filter(s=>sel[s.id]);
+    if(!picked.length)return;
+    if(g.txt)lines.push(g.txt+" "+picked.map(s=>s.l).join(", ")+".");
+    else picked.forEach(s=>lines.push("- "+s.l));
+  });
+  if(livre.trim())lines.push(livre.trim());
+  return lines.join("\n");
+}
+
+function genText(d){
+  const sins=[d.pc?"perda de consciência":null,d.vom?"vômitos":null,d.conv?"convulsões":null,d.amn?"amnésia":null,d.cef?"cefaleia":null].filter(Boolean);
+  const coms=[...d.coms,d.com_o].filter(Boolean);
+  const hab=[d.etil?"etilismo":null,d.tab?"tabagismo":null,d.drogas?"uso de drogas":null].filter(Boolean);
+  const mec=OUTROS_IDS.includes(d.mecanismo)?d.mec_outro||"___":d.mecanismo||"___";
+  const cond=buildConduta(d.csel||{},d.clivre||"");
+  return "ANAMNESE \u2013 PA CIRURGIA GERAL\n"
+    +"Data/Hora: "+(d.tempo_admissao||"___")+"\n\n"
+    +"Paciente chega ao servi\u00e7o, v\u00edtima de "+mec+", ocorrido h\u00e1 cerca de "+(d.tempo||"___")
+    +", com din\u00e2mica descrita como: "+(d.dinamica||"___")+".\n\n"
+    +"D\u00e1 entrada com queixa de "+(d.queixa||"___")+"."
+    +(sins.length?" Refere "+sins.join(", ")+".":" Nega perda de consci\u00eancia, v\u00f4mitos, convuls\u00f5es e outros sintomas associados.")
+    +" Atendimento pr\u00e9-hospitalar realizado por "+d.aph+", "+(d.imob?"com":"sem")+" imobiliza\u00e7\u00e3o cervical.\n\n"
+    +"AVALIA\u00c7\u00c3O PRIM\u00c1RIA (ABCDE):\n\n"
+    +"X \u2013 "+d.c_h+".\n"
+    +"A \u2013 Via a\u00e9rea "+d.a_s.toLowerCase()+(d.a_o?". "+d.a_o:"")+".\n"
+    +"B \u2013 "+d.b_s+(d.b_o?". "+d.b_o:"")+".\n"
+    +"C \u2013 "+d.c_s+", com pulsos perif\u00e9ricos presentes e perfus\u00e3o adequada"+(d.c_o?". "+d.c_o:"")+".\n"
+    +"D \u2013 Glasgow "+d.d_g+", pupilas "+d.d_p.toLowerCase()+(d.d_o?". "+d.d_o:"")+".\n"
+    +"E \u2013 Exposi\u00e7\u00e3o realizada. "+(d.e_l?"Identificadas: "+d.e_l+".":"Sem les\u00f5es adicionais identificadas.")+(d.e_o?" "+d.e_o:"")+"\n\n"
+    +"SINAIS VITAIS: PA "+(d.pa||"___")+" | FC "+(d.fc||"___")+" bpm | FR "+(d.fr||"___")+" irpm | Tax "+(d.tax||"___")+"\u00b0C | SpO\u2082 "+(d.spo2||"___")+"% | Glasgow "+(d.glasgow||"___")+(d.dextro?" | Dextro "+d.dextro+" mg/dL":"")+"\n\n"
+    +"ANTECEDENTES:\n"
+    +"- Comorbidades: "+(coms.join(", ")||"nega")+"\n"
+    +"- Medica\u00e7\u00f5es em uso: "+(d.meds||"nega")+"\n"
+    +"- Alergias: "+(d.alerg||"nega")+"\n"
+    +"- Cirurgias pr\u00e9vias: "+(d.cirprev||"nega")+"\n"
+    +"- H\u00e1bitos: "+(hab.join(", ")||"nega tabagismo, etilismo e uso de drogas")+"\n\n"
+    +"EXAMES:\n"
+    +"FAST: Peric\u00e1rdio "+d.fp+" | HD "+d.fhd+" | HE "+d.fhe+" | Douglas "+d.fdg
+    +(d.ftx?"\nT\u00f3rax: "+d.ftx:"")+(d.rxtx?"\nRx t\u00f3rax: "+d.rxtx:"")+(d.tc?"\nTC: "+d.tc:"")+"\n\n"
+    +"HIP\u00d3TESES DIAGN\u00d3STICAS:\n"
+    +d.hds.map((h,i)=>(i+1)+". "+(h.t||"___")+(h.p?" (PRINCIPAL)":"")).join("\n")+"\n\n"
+    +"CONDUTA:\n"+(cond||"___");
+}
+
+function F({label,value,onChange,rows,ph,type="text"}){
+  return(
+    <div className="f">
+      {label&&<label>{label}</label>}
+      {rows
+        ?<textarea value={value} onChange={e=>onChange(e.target.value)} rows={rows} placeholder={ph}/>
+        :<input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={ph}/>
+      }
+    </div>
+  );
+}
+
+function Chip({label,value,onChange,cls="on"}){
+  return <span className={"chip "+(value?cls:"")} onClick={()=>onChange(!value)}>{label}</span>;
+}
+
+function Conduta({sel,onChange,livre,onLivre}){
+  const tog=id=>onChange({...sel,[id]:!sel[id]});
+  const total=Object.values(sel).filter(Boolean).length;
+  return(
+    <div>
+      {CGROUPS.map(g=>{
+        const cnt=g.s.filter(s=>sel[s.id]).length;
+        return(
+          <div className="card" key={g.id}>
+            <div className="cgrp-title">
+              {g.l}
+              {cnt>0&&<span style={{background:"var(--blue)",color:"#fff",fontFamily:"var(--mono)",fontSize:9,padding:"2px 7px",borderRadius:2}}>{cnt}</span>}
+            </div>
+            <div className="copts">
+              {g.s.map(s=>(
+                <span key={s.id} className={"cchip"+(sel[s.id]?" sel":"")} onClick={()=>tog(s.id)}>
+                  {s.l}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <div className="card">
+        <div className="cgrp-title">✏️ Observações adicionais</div>
+        <textarea className="f" style={{width:"100%",border:"1px solid #ddd",padding:"12px",fontFamily:"'Source Serif 4',serif",fontSize:14,borderRadius:3,outline:"none",color:"var(--ink)",resize:"vertical",minHeight:100,lineHeight:1.7,background:"#fafaf8"}}
+          value={livre} onChange={e=>onLivre(e.target.value)}
+          placeholder="Itens específicos não listados acima..."/>
+        {total>0&&<div style={{fontFamily:"var(--mono)",fontSize:10,color:"#aaa",marginTop:6}}>{total} item(ns) selecionado(s)</div>}
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [d,setD]=useState(load);
+  const [active,setActive]=useState("chegada");
+  const [menu,setMenu]=useState(false);
+  const [copied,setCopied]=useState(false);
+  const [saved,setSaved]=useState("");
+  const [cfm,setCfm]=useState(false);
+  const [apiKey,setApiKey]=useState(()=>localStorage.getItem("anamnese_key")||"");
+  const [prTexts,setPrTexts]=useState({});
+  const [prLoad,setPrLoad]=useState(false);
+  const [prErr,setPrErr]=useState("");
+  const [prCopied,setPrCopied]=useState({});
+
+  useEffect(()=>{
+    localStorage.setItem(SK,JSON.stringify(d));
+    const n=new Date();
+    setSaved("Salvo às "+n.getHours()+":"+String(n.getMinutes()).padStart(2,"0"));
+  },[d]);
+
+  const set=useCallback((k,v)=>setD(p=>({...p,[k]:v})),[]);
+  const togCom=c=>setD(p=>({...p,coms:p.coms.includes(c)?p.coms.filter(x=>x!==c):[...p.coms,c]}));
+  const addHd=()=>setD(p=>({...p,hds:[...p.hds,{t:"",p:false}]}));
+  const rmHd=i=>setD(p=>({...p,hds:p.hds.filter((_,j)=>j!==i)}));
+  const setHd=(i,k,v)=>setD(p=>({...p,hds:p.hds.map((h,j)=>j===i?{...h,[k]:v}:h)}));
+  const go=id=>{setActive(id);setMenu(false)};
+  const reset=()=>{setD(EMPTY);localStorage.removeItem(SK);setCfm(false)};
+
+  const texto=useMemo(()=>genText(d),[d]);
+
+  const copyAll=()=>{
+    navigator.clipboard.writeText(texto).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2500)});
+  };
+
+  const selPareceres=useMemo(()=>{
+    const pg=CGROUPS.find(g=>g.id==="parecer");
+    if(!pg)return[];
+    return pg.s.filter(s=>(d.csel||{})[s.id]).map(s=>s.l);
+  },[d.csel]);
+
+  const genPareceres=async()=>{
+    if(!selPareceres.length)return;
+    setPrLoad(true);setPrTexts({});setPrErr("");
+    const resumo=[
+      "Paciente: chegou ao PA de Cirurgia Geral.",
+      "Motivo: "+(OUTROS_IDS.includes(d.mecanismo)?d.mec_outro:d.mecanismo)||"não informado",
+      "Queixa: "+(d.queixa||"não informada"),
+      "HDs: "+d.hds.map(h=>h.t).filter(Boolean).join(", "),
+      "Sinais vitais: PA "+d.pa+" | FC "+d.fc+" | SpO2 "+d.spo2+" | Tax "+d.tax+" | Glasgow "+d.glasgow,
+      "ABCDE: A="+d.a_s+" | B="+d.b_s+" | C="+d.c_s+" | D=Glasgow "+d.d_g+" pupilas "+d.d_p,
+      "Lesões: "+(d.e_l||"não informadas"),
+      "Comorbidades: "+([...d.coms,d.com_o].filter(Boolean).join(", ")||"nega"),
+    ].join("\n");
+
+    const prompt="Você é médico cirurgião geral no PA. Escreva justificativas de parecer médico em português formal para as especialidades abaixo, com base no caso. Para cada especialidade: 2-3 frases clínicas e objetivas justificando a solicitação.\n\nCASOCLÍNICO:\n"+resumo+"\n\nESPECIALIDADES: "+selPareceres.join(", ")+"\n\nResponda SOMENTE com JSON válido, sem markdown. Exemplo: {\"Ortopedia\":\"texto\",\"Urologia\":\"texto\"}";
+
+    const hdrs={"Content-Type":"application/json","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+    if(apiKey.trim())hdrs["x-api-key"]=apiKey.trim();
+
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:hdrs,
+        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1500,messages:[{role:"user",content:prompt}]})
+      });
+      if(!res.ok){
+        const e=await res.json().catch(()=>({}));
+        throw new Error("HTTP "+res.status+": "+(e&&e.error&&e.error.message||res.statusText));
+      }
+      const data=await res.json();
+      const raw=data.content.map(i=>i.text||"").join("").trim();
+      const clean=raw.replace(/```json/g,"").replace(/```/g,"").trim();
+      setPrTexts(JSON.parse(clean));
+    }catch(e){
+      setPrErr("Erro: "+e.message+(apiKey.trim()?"":" — Se estiver fora do Claude.ai, insira sua chave de API abaixo."));
+    }
+    setPrLoad(false);
+  };
+
+  const copyPar=(esp,txt)=>{
+    navigator.clipboard.writeText("Solicito parecer da "+esp+".\n\nJustificativa:\n"+txt);
+    setPrCopied(p=>({...p,[esp]:true}));
+    setTimeout(()=>setPrCopied(p=>({...p,[esp]:false})),2000);
+  };
+
+  return(
+    <>
+      <button className="mob-btn" onClick={()=>setMenu(o=>!o)}>☰</button>
+      <div className="app">
+        <aside className={"sidebar"+(menu?" open":"")}>
+          <div className="sb-head">
+            <div className="sb-title">Anamnese PA</div>
+            <div className="sb-sub">Cirurgia Geral</div>
+          </div>
+          {saved&&<div className="sb-save">✓ {saved}</div>}
+          {NAVS.map(n=>(
+            <div key={n.id} className={"nav"+(active===n.id?" on":"")} onClick={()=>go(n.id)}>
+              <span>{n.i}</span>{n.l}
+            </div>
+          ))}
+        </aside>
+
+        <main className="main">
+
+          {/* CHEGADA */}
+          <div className={"sec"+(active==="chegada"?" show":"")}>
+            <div className="sec-title">🚨 Chegada ao Serviço</div>
+            <div className="card">
+              <div className="g2">
+                <F label="Data e hora da admissão" value={d.tempo_admissao||""} onChange={v=>set("tempo_admissao",v)} ph="DD/MM/AAAA HH:MM"/>
+                <F label="Tempo desde o evento" value={d.tempo} onChange={v=>set("tempo",v)} ph="Ex: 40 minutos, 2 horas"/>
+              </div>
+            </div>
+            <div className="card">
+              <div className="ctitle">Motivo da consulta / Mecanismo</div>
+              {MGROUPS.map(g=>(
+                <div className="mgrp" key={g.id}>
+                  <div className="mgrp-label">{g.l}</div>
+                  <div className="chips">
+                    {g.o.map(m=>(
+                      <span key={m} className={"chip"+(d.mecanismo===m?" on":"")} onClick={()=>set("mecanismo",m)}>{m}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {OUTROS_IDS.includes(d.mecanismo)&&<F label="Especifique" value={d.mec_outro} onChange={v=>set("mec_outro",v)}/>}
+              <F label="Descrição / evolução da queixa" value={d.dinamica} onChange={v=>set("dinamica",v)} rows={3} ph="Descreva detalhes do evento ou evolução da queixa..."/>
+              <F label="Queixa principal" value={d.queixa} onChange={v=>set("queixa",v)} ph="Ex: dor abdominal difusa, dor torácica..."/>
+            </div>
+            <div className="card">
+              <div className="ctitle">Sintomas associados</div>
+              <div className="chips">
+                <Chip label="Perda de consciência" value={d.pc}   onChange={v=>set("pc",v)}/>
+                <Chip label="Vômitos"              value={d.vom}  onChange={v=>set("vom",v)}/>
+                <Chip label="Convulsões"           value={d.conv} onChange={v=>set("conv",v)}/>
+                <Chip label="Amnésia"              value={d.amn}  onChange={v=>set("amn",v)}/>
+                <Chip label="Cefaleia"             value={d.cef}  onChange={v=>set("cef",v)}/>
+              </div>
+            </div>
+            <div className="card">
+              <div className="ctitle">Atendimento pré-hospitalar</div>
+              <div className="g2">
+                <div className="f">
+                  <label>APH realizado por</label>
+                  <select value={d.aph} onChange={e=>set("aph",e.target.value)}>
+                    <option>SAMU</option><option>Bombeiros</option>
+                    <option>Meios próprios</option><option>Outro serviço</option>
+                  </select>
+                </div>
+                <div className="f">
+                  <label>Imobilização cervical</label>
+                  <div className="chips" style={{marginTop:6}}>
+                    <Chip label="Com imobilização" value={d.imob}  onChange={v=>set("imob",v)}  cls="oo"/>
+                    <Chip label="Sem imobilização" value={!d.imob} onChange={v=>set("imob",!v)} cls="og"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* VITAIS */}
+          <div className={"sec"+(active==="vitais"?" show":"")}>
+            <div className="sec-title">💓 Sinais Vitais</div>
+            <div className="card">
+              <div className="vgrid">
+                {[["PA","pa","mmHg"],["FC","fc","bpm"],["FR","fr","irpm"],["Tax","tax","°C"],["SpO₂","spo2","%"]].map(([l,k,u])=>(
+                  <div className="vit" key={k}>
+                    <label>{l}<br/><span style={{color:"#aaa",fontSize:9}}>{u}</span></label>
+                    <input value={d[k]} onChange={e=>set(k,e.target.value)} placeholder="—"/>
+                  </div>
+                ))}
+              </div>
+              <div className="g2" style={{marginTop:16}}>
+                <F label="Glasgow" value={d.glasgow} onChange={v=>set("glasgow",v)} ph="15"/>
+                <F label="Dextro (mg/dL)" value={d.dextro} onChange={v=>set("dextro",v)} ph="Opcional"/>
+              </div>
+            </div>
+          </div>
+
+          {/* ABCDE */}
+          <div className={"sec"+(active==="abcde"?" show":"")}>
+            <div className="sec-title">🔤 Avaliação Primária – ABCDE</div>
+            <div className="card">
+              <div className="ctitle">X – Controle de hemorragia</div>
+              <div className="f">
+                <select value={d.c_h} onChange={e=>set("c_h",e.target.value)}>
+                  <option>Sem hemorragia externa ativa</option>
+                  <option>Hemorragia externa presente, controlada com curativo compressivo</option>
+                  <option>Hemorragia externa ativa, em controle</option>
+                  <option>Torniquete aplicado no pré-hospitalar</option>
+                </select>
+              </div>
+            </div>
+            <div className="card">
+              <div className="abcde">
+                <div className="abrow">
+                  <div className="abletter ca">A</div>
+                  <div className="abcnt">
+                    <label>Via aérea</label>
+                    <select value={d.a_s} onChange={e=>set("a_s",e.target.value)}>
+                      <option>Pérvia</option>
+                      <option>Pérvia com risco de obstrução</option>
+                      <option>Comprometida – necessita intervenção</option>
+                      <option>IOT em via aérea definitiva</option>
+                    </select>
+                    <textarea value={d.a_o} onChange={e=>set("a_o",e.target.value)} rows={1} placeholder="Observações..." style={{marginTop:6}}/>
+                  </div>
+                </div>
+                <div className="abrow">
+                  <div className="abletter cb">B</div>
+                  <div className="abcnt">
+                    <label>Respiração</label>
+                    <select value={d.b_s} onChange={e=>set("b_s",e.target.value)}>
+                      <option>Eupneico em ar ambiente</option>
+                      <option>Eupneico em O₂ suplementar</option>
+                      <option>Taquipneico em ar ambiente</option>
+                      <option>Taquipneico em O₂ suplementar</option>
+                      <option>Bradipneico</option>
+                      <option>Ventilação mecânica invasiva</option>
+                    </select>
+                    <textarea value={d.b_o} onChange={e=>set("b_o",e.target.value)} rows={1} placeholder="MV presente bilateralmente..." style={{marginTop:6}}/>
+                  </div>
+                </div>
+                <div className="abrow">
+                  <div className="abletter cc">C</div>
+                  <div className="abcnt">
+                    <label>Circulação</label>
+                    <select value={d.c_s} onChange={e=>set("c_s",e.target.value)}>
+                      <option>Hemodinamicamente estável</option>
+                      <option>Hemodinamicamente instável</option>
+                      <option>Em choque hemorrágico compensado</option>
+                      <option>Em choque hemorrágico descompensado</option>
+                      <option>Em uso de DVA</option>
+                    </select>
+                    <textarea value={d.c_o} onChange={e=>set("c_o",e.target.value)} rows={1} placeholder="Perfusão, TEC, pulsos..." style={{marginTop:6}}/>
+                  </div>
+                </div>
+                <div className="abrow">
+                  <div className="abletter cd">D</div>
+                  <div className="abcnt">
+                    <label>Neurológico</label>
+                    <div style={{display:"flex",gap:10}}>
+                      <div className="f" style={{flex:1,marginBottom:0}}>
+                        <label>Glasgow</label>
+                        <input value={d.d_g} onChange={e=>set("d_g",e.target.value)} placeholder="15"/>
+                      </div>
+                      <div className="f" style={{flex:2,marginBottom:0}}>
+                        <label>Pupilas</label>
+                        <select value={d.d_p} onChange={e=>set("d_p",e.target.value)}>
+                          <option>Isocóricas e fotorreagentes</option>
+                          <option>Anisocóricas</option>
+                          <option>Midriáticas não fotorreagentes</option>
+                          <option>Mióticas</option>
+                        </select>
+                      </div>
+                    </div>
+                    <textarea value={d.d_o} onChange={e=>set("d_o",e.target.value)} rows={1} placeholder="Déficits focais..." style={{marginTop:6}}/>
+                  </div>
+                </div>
+                <div className="abrow">
+                  <div className="abletter ce">E</div>
+                  <div className="abcnt">
+                    <label>Exposição / Lesões</label>
+                    <textarea value={d.e_l} onChange={e=>set("e_l",e.target.value)} rows={2} placeholder="Descreva as lesões identificadas..."/>
+                    <textarea value={d.e_o} onChange={e=>set("e_o",e.target.value)} rows={1} placeholder="Temperatura, proteção..." style={{marginTop:4}}/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ANTECEDENTES */}
+          <div className={"sec"+(active==="ant"?" show":"")}>
+            <div className="sec-title">📋 Antecedentes Pessoais</div>
+            <div className="card">
+              <div className="ctitle">Comorbidades</div>
+              <div className="chips" style={{marginBottom:12}}>
+                {COMS.map(c=>(
+                  <span key={c} className={"chip"+(d.coms.includes(c)?" on":"")} onClick={()=>togCom(c)}>{c}</span>
+                ))}
+              </div>
+              <F label="Outras comorbidades" value={d.com_o} onChange={v=>set("com_o",v)} ph="Especifique..."/>
+            </div>
+            <div className="card">
+              <F label="Medicações em uso" value={d.meds} onChange={v=>set("meds",v)} rows={3} ph="Liste medicamentos..."/>
+              <F label="Alergias" value={d.alerg} onChange={v=>set("alerg",v)} ph="Medicamentos, alimentos, látex..."/>
+              <F label="Cirurgias prévias" value={d.cirprev} onChange={v=>set("cirprev",v)} ph="Especifique..."/>
+            </div>
+            <div className="card">
+              <div className="ctitle">Hábitos</div>
+              <div className="chips">
+                <Chip label="Etilismo"      value={d.etil}   onChange={v=>set("etil",v)}/>
+                <Chip label="Tabagismo"     value={d.tab}    onChange={v=>set("tab",v)}/>
+                <Chip label="Uso de drogas" value={d.drogas} onChange={v=>set("drogas",v)}/>
+              </div>
+            </div>
+          </div>
+
+          {/* FAST */}
+          <div className={"sec"+(active==="fast"?" show":"")}>
+            <div className="sec-title">📡 FAST e Exames de Imagem</div>
+            <div className="card">
+              <div className="ctitle">FAST – Focused Assessment with Sonography for Trauma</div>
+              <div className="fgrid">
+                {[["Pericárdio","fp"],["HD – Hepatorrenal","fhd"],["HE – Esplenorrenal","fhe"],["Douglas / Pelve","fdg"]].map(([l,k])=>(
+                  <div className="fcell" key={k}>
+                    <div className="fhead">{l}</div>
+                    <div className="fbody">
+                      <select value={d[k]} onChange={e=>set(k,e.target.value)}>
+                        <option>Negativo</option>
+                        <option>Positivo – líquido livre</option>
+                        <option>Inconclusivo</option>
+                        <option>Não realizado</option>
+                      </select>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div style={{marginTop:14}}>
+                <F label="Tórax (eFAST)" value={d.ftx} onChange={v=>set("ftx",v)} ph="Ex: sem pneumotórax bilateral"/>
+              </div>
+            </div>
+            <div className="card">
+              <F label="Rx de tórax" value={d.rxtx} onChange={v=>set("rxtx",v)} ph="Descreva achados..."/>
+              <F label="TC / outros exames de imagem" value={d.tc} onChange={v=>set("tc",v)} rows={4} ph="Descreva achados tomográficos..."/>
+            </div>
+          </div>
+
+          {/* HD */}
+          <div className={"sec"+(active==="hd"?" show":"")}>
+            <div className="sec-title">🧠 Hipóteses Diagnósticas</div>
+            <div className="card">
+              <div className="hdlist">
+                {d.hds.map((h,i)=>(
+                  <div key={i} className="hditem">
+                    <input value={h.t} onChange={e=>setHd(i,"t",e.target.value)} placeholder={"Hipótese "+(i+1)+"..."}/>
+                    <span className={"badge "+(h.p?"mp":"md")} onClick={()=>setHd(i,"p",!h.p)}>
+                      {h.p?"Principal":"Diferencial"}
+                    </span>
+                    {d.hds.length>1&&<button className="rm-btn" onClick={()=>rmHd(i)}>✕</button>}
+                  </div>
+                ))}
+              </div>
+              <button className="add-btn" onClick={addHd}>+ Adicionar hipótese</button>
+            </div>
+          </div>
+
+          {/* CONDUTA */}
+          <div className={"sec"+(active==="conduta"?" show":"")}>
+            <div className="sec-title">✅ Conduta — clique para selecionar</div>
+            <Conduta sel={d.csel||{}} onChange={v=>set("csel",v)} livre={d.clivre||""} onLivre={v=>set("clivre",v)}/>
+
+            {selPareceres.length>0&&(
+              <div className="card">
+                <div className="cgrp-title">✨ Justificativas de Parecer — IA</div>
+                <p style={{fontFamily:"var(--mono)",fontSize:10,color:"#888",marginBottom:14}}>
+                  Especialidades selecionadas: <strong style={{color:"var(--blue)"}}>{selPareceres.join(", ")}</strong>
+                </p>
+                <div className="pk-box">
+                  <label>🔑 Chave de API Anthropic (necessária fora do Claude.ai)</label>
+                  <input type="password" value={apiKey}
+                    onChange={e=>{setApiKey(e.target.value);localStorage.setItem("anamnese_key",e.target.value)}}
+                    placeholder="sk-ant-... (deixe vazio se estiver no Claude.ai)"/>
+                  <div className="pk-hint">Obtenha em console.anthropic.com • Salva no navegador</div>
+                </div>
+                <button className="gen-btn" onClick={genPareceres} disabled={prLoad}>
+                  {prLoad?<><span className="spinner"></span>Gerando...</>:<>✨ Gerar justificativas</>}
+                </button>
+                {prErr&&<div className="err-box">⚠️ {prErr}</div>}
+                {!prLoad&&!prErr&&Object.keys(prTexts).length===0&&(
+                  <div className="pempty">Preencha os dados do paciente e clique no botão acima.</div>
+                )}
+                {selPareceres.map(esp=>{
+                  const txt=prTexts[esp];
+                  if(!txt)return null;
+                  return(
+                    <div className="pc" key={esp} style={{marginTop:14}}>
+                      <div className="pc-head">
+                        👨‍⚕️ Parecer – {esp}
+                        <button className="pc-copy" onClick={()=>copyPar(esp,txt)}>
+                          {prCopied[esp]?"✓ Copiado":"📋 Copiar"}
+                        </button>
+                      </div>
+                      <div className="pc-body">{txt}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* PREVIEW */}
+          <div className={"sec"+(active==="preview"?" show":"")}>
+            <div className="sec-title">📄 Texto final para prontuário</div>
+            <button className={"copy-btn"+(copied?" ok":"")} onClick={copyAll}>
+              {copied?"✓ Copiado com sucesso!":"📋 Copiar texto"}
+            </button>
+            <div className="prev">{texto}</div>
+            <button className="rst-btn" onClick={()=>setCfm(true)}>🗑 Limpar e iniciar nova anamnese</button>
+            {cfm&&(
+              <div className="cfm">
+                <span>⚠️ Tem certeza? Todos os dados serão apagados.</span>
+                <button className="cfm-y" onClick={reset}>Sim, limpar</button>
+                <button className="cfm-n" onClick={()=>setCfm(false)}>Cancelar</button>
+              </div>
+            )}
+          </div>
+
+        </main>
+      </div>
+      <button className="print-btn" onClick={()=>window.print()}>🖨 Imprimir</button>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
